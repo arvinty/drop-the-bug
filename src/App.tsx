@@ -467,6 +467,11 @@ export default function App() {
                               <td className="value">
                                 {r.value}
                                 <span data-anchor={r.id} className="anchor">
+                                  {target === r.id && (beat === 'hit' || beat === 'flight') && (
+                                    <span className="hit-callout" aria-hidden="true">
+                                      Ouch!
+                                    </span>
+                                  )}
                                   {show && beat !== 'flight' && (
                                     <Creature
                                       pose={

@@ -102,6 +102,7 @@ test('desktop chase, anchored jumps, double inputs, containment and victory', as
   await expect(row).toHaveAttribute('class', rowClass!)
   await query(page, 1).click()
   await expect(row).toHaveClass(/scanning/)
+  await expect(page.locator('.hit-callout')).toHaveCount(0)
   await expect(page.getByText('NEW QUERIES', { exact: true })).toBeVisible()
   await expect(page.locator('.query:disabled')).toHaveCount(3)
   const refreshedCommands = await page
@@ -129,6 +130,7 @@ test('desktop chase, anchored jumps, double inputs, containment and victory', as
     [1, 901],
   ].entries()) {
     await page.keyboard.press(String(key))
+    await expect(page.locator('.hit-callout')).toHaveText('Ouch!')
     await page.keyboard.press(String(key))
     const traveler = page.locator('.traveler').last()
     await expect(traveler).toBeAttached()
