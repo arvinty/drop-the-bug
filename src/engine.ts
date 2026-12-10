@@ -76,6 +76,28 @@ export function tableOf(level: Level, id: number) {
 }
 export const sql = (l: Level, id: number) =>
   'SELECT * FROM ' + tableOf(l, id) + ' WHERE id = ' + id + ';'
+
+function refreshChoices(
+  level: Level,
+  turn: number,
+  layout: number[],
+  previous: number[],
+  spent: number[] = [],
+) {
+  const host = level.turns[turn].host
+  const nextHost = level.turns[turn + 1]?.host
+  const excluded = new Set([...layout, ...previous, ...spent, nextHost])
+  const alternatives = level.tables
+    .filter((table) => table.name !== 'virus_decoy')
+    .flatMap((table) => table.rows)
+    .filter(({ id }) => !excluded.has(id))
+    .map(({ id }) => id)
+    .values()
+  return layout.map((id) =>
+    id !== host && previous.includes(id) ? alternatives.next().value! : id,
+  )
+}
+
 export type Resolution = {
   kind: 'hit' | 'miss' | 'drop'
   from: number
@@ -105,28 +127,25 @@ export function resolve(s: Run, l: Level, action: number | 'drop'): Resolution |
   if (!choices.includes(action) || s.spent.includes(action)) return
   if (action === host) {
     const turn = s.turn + 1
+    const nextTurn = l.turns[turn]
     return {
       kind: 'hit',
       from: host,
       target: action,
-      to: [l.turns[turn]?.host ?? l.decoy],
+      to: [nextTurn?.host ?? l.decoy],
       next: {
         ...s,
         turn,
         spent: [],
-        choices: l.turns[turn]?.choices ?? [],
+        choices: nextTurn ? refreshChoices(l, turn, nextTurn.choices, choices) : [],
         phase: turn === l.turns.length ? 'contained' : 'playing',
       },
     }
   }
   const to = l.corruption[s.misses]
   const misses = s.misses + 1
-  const replacement = l.tables
-    .flatMap((table) => table.rows)
-    .find((row) => !choices.includes(row.id) && !s.spent.includes(row.id) && row.id < l.decoy)?.id
-  const refreshed = [...choices.slice(1), choices[0]].map((id) =>
-    id === action && replacement ? replacement : id,
-  )
+  const spent = [...s.spent, action]
+  const refreshed = refreshChoices(l, s.turn, [...choices.slice(1), choices[0]], choices, spent)
   return {
     kind: 'miss',
     from: host,
@@ -136,7 +155,7 @@ export function resolve(s: Run, l: Level, action: number | 'drop'): Resolution |
       ...s,
       misses,
       choices: refreshed,
-      spent: [...s.spent, action],
+      spent,
       corrupted: [...s.corrupted, ...to],
       phase: misses === l.corruption.length ? 'lost' : 'playing',
     },

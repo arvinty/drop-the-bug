@@ -48,12 +48,18 @@ test('tutorial spotlights virus, decoy and commands before a clean live run', as
   await expect(page.locator('.landing-art')).toBeVisible()
   await page.getByRole('button', { name: 'Start Game', exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: 'An evil virus infiltrated your database!' }),
+    page.getByRole('heading', { name: 'An evilllll virus has inflitrated your database!' }),
   ).toBeVisible()
   await expect(page.locator('.spotlight')).toHaveAttribute('data-table', 'users')
-  await expect(page.getByRole('heading', { name: 'Lure it into the decoy' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Lure it into the decoy db so you can kill it >:)' }),
+  ).toBeVisible()
   await expect(page.locator('.spotlight')).toHaveAttribute('data-table', 'virus_decoy')
-  await expect(page.getByRole('heading', { name: 'The virus hates being selected' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', {
+      name: 'The virus hates being selected, select it using the buttons below to attack it',
+    }),
+  ).toBeVisible()
   await expect(query(page, 2)).toHaveClass(/practice/)
   await expect(phase(page)).toHaveAttribute('data-phase', 'playing', { timeout: 6000 })
   await waitForTurn(page, 102)
@@ -62,7 +68,7 @@ test('tutorial spotlights virus, decoy and commands before a clean live run', as
   await page.evaluate(() => localStorage.setItem('dtb.taught', 'yes'))
   await boot(page)
   await expect(
-    page.getByRole('heading', { name: 'An evil virus infiltrated your database!' }),
+    page.getByRole('heading', { name: 'An evilllll virus has inflitrated your database!' }),
   ).toBeVisible()
   await expect(query(page, 2)).toBeEnabled({ timeout: 9000 })
   await page.keyboard.press('2')
@@ -82,10 +88,21 @@ test('desktop chase, anchored jumps, double inputs, containment and victory', as
   })
   await mediaAudit(page)
   await playLive(page)
+  const row = page.locator('[data-row="103"]')
+  const rowClass = await row.getAttribute('class')
+  const openingCommands = await page
+    .locator('.query')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')))
   await query(page, 1).hover()
-  await expect(page.locator('[data-row="103"]')).toHaveClass(/preview/)
+  await query(page, 1).focus()
+  await expect(row).toHaveAttribute('class', rowClass!)
   await query(page, 1).click()
+  await expect(row).toHaveClass(/scanning/)
   await waitForTurn(page, 102)
+  const refreshedCommands = await page
+    .locator('.query')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')))
+  expect(refreshedCommands.every((command, i) => command !== openingCommands[i])).toBe(true)
   await expect(
     page.getByRole('button', { name: 'SELECT * FROM users WHERE id = 103;' }),
   ).toHaveCount(0)

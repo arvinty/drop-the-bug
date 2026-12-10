@@ -19,18 +19,9 @@ import { Icon } from './Icon'
 import './style.css'
 
 const lessons = [
-  {
-    title: 'An evil virus infiltrated your database!',
-    detail: 'See those eyes? It’s hiding in a row.',
-  },
-  {
-    title: 'Lure it into the decoy',
-    detail: 'Once it’s trapped, drop the table. Bye-bye, bug.',
-  },
-  {
-    title: 'The virus hates being selected',
-    detail: 'Attack it with the SELECT button that matches its row.',
-  },
+  'An evilllll virus has inflitrated your database!',
+  'Lure it into the decoy db so you can kill it >:)',
+  'The virus hates being selected, select it using the buttons below to attack it',
 ]
 const challenge = new URL('?challenge=drop-the-bug-v' + demo.version, location.href).href
 const liveHint = 'Find the peeking virus and read its row.'
@@ -96,8 +87,7 @@ export default function App() {
     current = useRef(run)
   const [beat, setBeat] = useState<Beat>('idle'),
     locked = useRef(false)
-  const [target, setTarget] = useState<number>(),
-    [preview, setPreview] = useState<number>()
+  const [target, setTarget] = useState<number>()
   const [guide, setGuide] = useState(0),
     [message, setMessage] = useState('Match the virus to a query below.')
   const [audio, setAudio] = useState(sound.enabled)
@@ -135,7 +125,6 @@ export default function App() {
     commit(fresh(l, phase))
     setBeat('idle')
     setTarget(undefined)
-    setPreview(undefined)
     setGuide(0)
     setShare(false)
     setMessage(liveHint)
@@ -173,7 +162,6 @@ export default function App() {
   function finish(r: Resolution) {
     commit(r.next)
     setBeat('idle')
-    setPreview(undefined)
     setTarget(undefined)
     locked.current = false
     if (r.next.phase === 'contained') {
@@ -201,7 +189,6 @@ export default function App() {
     const r = resolve(current.current, level, action)
     if (!r) return
     locked.current = true
-    setPreview(undefined)
     setTarget(r.target)
     const short = reduced()
     if (r.kind === 'drop') {
@@ -377,9 +364,9 @@ export default function App() {
             <div>
               <span className="tutorial-kicker">Tutorial {guide + 1} / 3</span>
               <h3 id="tutorial-title" tabIndex={-1}>
-                {lessons[guide].title}
+                {lessons[guide]}
               </h3>
-              <p>{busy ? message : lessons[guide].detail}</p>
+              {busy && <p>{message}</p>}
             </div>
             {tutorial && (
               <button className="skip-lesson" onClick={live}>
@@ -449,7 +436,6 @@ export default function App() {
                               key={r.id}
                               data-row={r.id}
                               className={[
-                                preview === r.id ? 'preview' : '',
                                 damaged ? 'damaged' : '',
                                 target === r.id && busy ? 'scanning' : '',
                                 show ? 'hosting' : '',
@@ -576,10 +562,6 @@ export default function App() {
                   busy || run.spent.includes(id) || (tutorial && (guide !== 2 || id !== host))
                 }
                 className={'query ' + (tutorial && guide === 2 && id === host ? 'practice' : '')}
-                onMouseEnter={() => !busy && setPreview(id)}
-                onMouseLeave={() => setPreview(undefined)}
-                onFocus={() => setPreview(id)}
-                onBlur={() => setPreview(undefined)}
                 onClick={() => act(id)}
               >
                 <kbd>{i + 1}</kbd>

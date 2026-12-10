@@ -15,7 +15,7 @@ npm run dev
 
 Open **http://127.0.0.1:5173**. The game opens on the illustrated title screen. **Start Game** starts the sound and ten-second spotlight tutorial. Skip and tutorial expiry both start a fresh campaign. The keyboard shortcuts are **1**, **2** and **3**. Tab and Enter or Space also operate the controls.
 
-**Rehearsed win sequence:** **2 → 1 → 3 → 2 → 1 → DROP**. The chase runs through users.102, orders.201, events.303, orders.202 and events.301 before landing at virus_decoy.901. The last command requires a separate activation and omits the target name. Each miss replaces the used query and rearranges the remaining options.
+**Rehearsed win sequence:** **2 → 1 → 3 → 2 → 1 → DROP**. The chase runs through users.102, orders.201, events.303, orders.202 and events.301 before landing at virus_decoy.901. The last command requires a separate activation and omits the target name. Each read refreshes the controls. A miss replaces both wrong options and moves the correct query to a different button.
 
 To demonstrate failure, press **1 → 3 → 2 → 2** in a fresh run, waiting for each scan to finish. The third input is the hit that takes the virus to orders.201. Retry restores all eighteen rows and keeps your sound preference.
 
@@ -53,7 +53,7 @@ npx playwright install chrome webkit
 npm run test:browser
 ```
 
-The engine tests cover the route, spent options, corruption pairs, reset and the final-drop guard. An embedded PostgreSQL test executes the real migration under both client roles. Client tests exercise the Supabase read boundary. Playwright uses the production preview for desktop and 390 px phone runs, including audio, focus and target previews, jump endpoints, duplicate inputs, loss, cleanup, reduced motion, offline reload and replay. Mobile WebKit and desktop Chrome are browser-engine tests on the development machine.
+The engine tests cover the route, spent options, corruption pairs, reset and the final-drop guard. An embedded PostgreSQL test executes the real migration under both client roles. Client tests exercise the Supabase read boundary. Playwright uses the production preview for desktop and 390 px phone runs, including audio, keyboard focus, hidden query targets, jump endpoints, duplicate inputs, loss, cleanup, reduced motion, offline reload and replay. Mobile WebKit and desktop Chrome are browser-engine tests on the development machine.
 
 [Asset sources, licenses and edits](THIRD_PARTY_ASSETS.md)
 
