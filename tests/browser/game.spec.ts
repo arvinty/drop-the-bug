@@ -102,11 +102,18 @@ test('desktop chase, anchored jumps, double inputs, containment and victory', as
   await expect(row).toHaveAttribute('class', rowClass!)
   await query(page, 1).click()
   await expect(row).toHaveClass(/scanning/)
-  await waitForTurn(page, 102)
+  await expect(page.getByText('NEW QUERIES', { exact: true })).toBeVisible()
+  await expect(page.locator('.query:disabled')).toHaveCount(3)
   const refreshedCommands = await page
     .locator('.query')
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')))
   expect(refreshedCommands.every((command, i) => command !== openingCommands[i])).toBe(true)
+  await waitForTurn(page, 102)
+  await expect(page.locator('tr.corruption-impact')).toHaveCount(2)
+  await expect(page.locator('tr.corruption-impact th').first()).toHaveCSS(
+    'animation-name',
+    'corruption-pulse',
+  )
   await expect(
     page.getByRole('button', { name: 'SELECT * FROM users WHERE id = 103;' }),
   ).toHaveCount(0)
@@ -223,6 +230,7 @@ test('390px phone, muted offline retry, six damaged rows and reduced motion', as
     await expect(page.locator('.cabinet')).toHaveClass(/idle/)
   }
   await expect(phase(page)).toHaveAttribute('data-phase', 'lost')
+  await expect(page.locator('tr.corruption-impact th').first()).toHaveCSS('animation-name', 'none')
   expect(
     await page
       .locator('tr.damaged')

@@ -15,7 +15,7 @@ npm run dev
 
 Open **http://127.0.0.1:5173**. The game opens on the illustrated title screen. **Start Game** starts the sound and ten-second spotlight tutorial. Skip and tutorial expiry both start a fresh campaign. The keyboard shortcuts are **1**, **2** and **3**. Tab and Enter or Space also operate the controls.
 
-**Rehearsed win sequence:** **2 → 1 → 3 → 2 → 1 → DROP**. The chase runs through users.102, orders.201, events.303, orders.202 and events.301 before landing at virus_decoy.901. The last command requires a separate activation and omits the target name. Each read refreshes the controls. A miss replaces both wrong options and moves the correct query to a different button.
+**Rehearsed win sequence:** **2 → 1 → 3 → 2 → 1 → DROP**. The chase runs through users.102, orders.201, events.303, orders.202 and events.301 before landing at virus_decoy.901. The last command requires a separate activation and omits the target name. The command deck shows and marks new queries as soon as a read is accepted, then unlocks when it resolves. A miss moves the correct query, replaces both wrong options and flashes the two newly corrupted rows.
 
 To demonstrate failure, press **1 → 3 → 2 → 2** in a fresh run, waiting for each scan to finish. The third input is the hit that takes the virus to orders.201. Retry restores all eighteen rows and keeps your sound preference.
 

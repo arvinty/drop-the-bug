@@ -89,6 +89,8 @@ export default function App() {
   const [beat, setBeat] = useState<Beat>('idle'),
     locked = useRef(false)
   const [target, setTarget] = useState<number>()
+  const [upcoming, setUpcoming] = useState<Run>()
+  const [impactRows, setImpactRows] = useState<number[]>([])
   const [guide, setGuide] = useState(0),
     [message, setMessage] = useState('Match the virus to a query below.')
   const [audio, setAudio] = useState(sound.enabled)
@@ -103,7 +105,9 @@ export default function App() {
     tutorial = phase === 'tutorial'
   const guided = tutorial
   const host = level.turns[run.turn]?.host ?? level.decoy
-  const choices = tutorial ? practiceChoices : run.choices
+  const choices = upcoming?.choices ?? (tutorial ? practiceChoices : run.choices)
+  const showDrop = phase === 'contained' || upcoming?.phase === 'contained'
+  const refreshing = Boolean(upcoming) && !showDrop
   const showTableHint = (name: string) => phase === 'contained' && name === tableOf(level, host)
   const busy = beat !== 'idle'
   function commit(s: Run) {
@@ -126,6 +130,8 @@ export default function App() {
     commit(fresh(l, phase))
     setBeat('idle')
     setTarget(undefined)
+    setUpcoming(undefined)
+    setImpactRows([])
     setGuide(0)
     setShare(false)
     setMessage(liveHint)
@@ -139,6 +145,7 @@ export default function App() {
     cancel()
     locked.current = true
     setMessage('Practice hit! Watch it flee.')
+    setUpcoming(fresh(level))
     setTarget(level.turns[0].host)
     setBeat('hit')
     sound.scan(true)
@@ -162,6 +169,8 @@ export default function App() {
   }
   function finish(r: Resolution) {
     commit(r.next)
+    setUpcoming(undefined)
+    setImpactRows(r.kind === 'miss' ? r.to : [])
     setBeat('idle')
     setTarget(undefined)
     locked.current = false
@@ -191,6 +200,7 @@ export default function App() {
     if (!r) return
     locked.current = true
     setTarget(r.target)
+    setImpactRows([])
     const short = reduced()
     if (r.kind === 'drop') {
       sound.quiet()
@@ -214,6 +224,7 @@ export default function App() {
       later(() => setBeat('clearing'), short ? 200 : 1120)
       later(() => finish(r), short ? 420 : 1580)
     } else {
+      setUpcoming(r.next)
       sound.scan(r.kind === 'hit')
       setBeat(r.kind)
       setMessage(r.kind === 'hit' ? 'Direct hit!' : 'Empty scan…')
@@ -438,6 +449,7 @@ export default function App() {
                               data-row={r.id}
                               className={[
                                 damaged ? 'damaged' : '',
+                                impactRows.includes(r.id) ? 'corruption-impact' : '',
                                 target === r.id && busy ? 'scanning' : '',
                                 show ? 'hosting' : '',
                               ].join(' ')}
@@ -510,17 +522,21 @@ export default function App() {
           </span>
         </div>
       </section>
-      <section className="deck" ref={deck} tabIndex={-1} aria-label="Command deck">
+      <section className="deck" ref={deck} tabIndex={-1} aria-label="Command deck" aria-busy={busy}>
         <div className="deckhead">
           <h2>
             <Icon name="console" /> Command deck
           </h2>
-          <span>
-            {phase === 'contained'
-              ? 'FINAL COMMAND'
-              : ended
-                ? 'SESSION COMPLETE'
-                : 'SELECT A QUERY'}
+          <span className={refreshing ? 'deck-updated' : undefined}>
+            {refreshing
+              ? 'NEW QUERIES'
+              : busy
+                ? 'RESOLVING COMMAND'
+                : showDrop
+                  ? 'FINAL COMMAND'
+                  : ended
+                    ? 'SESSION COMPLETE'
+                    : 'SELECT A QUERY'}
           </span>
         </div>
         {ended ? (
@@ -548,13 +564,13 @@ export default function App() {
               Replay tutorial
             </button>
           </div>
-        ) : phase === 'contained' ? (
+        ) : showDrop ? (
           <button className="dropbutton" disabled={busy} onClick={() => act('drop')}>
             <Icon name="drop" />
             DROP TABLE
           </button>
         ) : (
-          <div className="queries">
+          <div className={'queries' + (refreshing ? ' refreshing' : '')}>
             {choices.map((id, i) => (
               <button
                 key={run.turn + '-' + id}
@@ -562,7 +578,9 @@ export default function App() {
                 disabled={
                   busy || run.spent.includes(id) || (tutorial && (guide !== 2 || id !== host))
                 }
-                className={'query ' + (tutorial && guide === 2 && id === host ? 'practice' : '')}
+                className={
+                  'query ' + (tutorial && !busy && guide === 2 && id === host ? 'practice' : '')
+                }
                 onClick={() => act(id)}
               >
                 <kbd>{i + 1}</kbd>

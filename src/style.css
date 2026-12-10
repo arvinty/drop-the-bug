@@ -525,6 +525,29 @@ h1 strong {
 .query:disabled {
   color: inherit;
 }
+.deckhead > .deck-updated {
+  color: var(--mint);
+  background: #203a35;
+  border: 1px solid #6aab93;
+  padding: 3px 6px;
+  border-radius: 3px;
+}
+.refreshing .query {
+  border-color: #83c6ac;
+  animation: query-refresh 0.36s ease-out;
+}
+@keyframes query-refresh {
+  from {
+    background: #31584f;
+    box-shadow:
+      inset 0 2px #9af6cd,
+      0 0 12px #64cfa54d;
+    transform: translateY(3px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
 .query kbd,
 footer kbd {
   display: inline-grid;
@@ -676,7 +699,7 @@ footer a:hover {
   width: 67px;
 }
 .creature.hit {
-  filter: drop-shadow(0 0 3px #b1ffd2);
+  filter: drop-shadow(0 0 3px #ff657e);
   animation: squash 0.27s ease-out;
 }
 .creature.laugh {
@@ -717,8 +740,28 @@ footer a:hover {
   z-index: 6;
 }
 .damaged > * {
-  background-color: #552733;
-  color: #ffb3b9 !important;
+  background-color: #642635;
+  box-shadow: inset 0 -1px #d05a6d55;
+  color: #ffd0d4 !important;
+}
+.damaged > :first-child {
+  box-shadow:
+    inset 3px 0 #e6657e,
+    inset 0 -1px #d05a6d55;
+}
+.corruption-impact > * {
+  animation: corruption-pulse 0.58s ease-out;
+}
+@keyframes corruption-pulse {
+  0% {
+    background-color: #cb3450;
+    box-shadow:
+      inset 0 2px #ff96a6,
+      inset 0 -2px #ff96a6;
+  }
+  100% {
+    background-color: #642635;
+  }
 }
 .warning {
   width: 11px;
@@ -747,8 +790,10 @@ footer a:hover {
   position: absolute;
   transform-origin: left;
   height: 3px;
-  background: repeating-linear-gradient(90deg, #ff8898 0 7px, transparent 7px 11px);
-  box-shadow: 0 0 8px #f4678377;
+  background: linear-gradient(90deg, #d8315e 0%, #ff607d 74%, #ffb3bd 100%);
+  box-shadow:
+    0 0 9px #ff476fad,
+    0 0 14px #d9285d70;
 }
 .confetto,
 .burststar,
@@ -927,6 +972,7 @@ dialog p {
 @keyframes squash {
   45% {
     transform: translateX(-50%) scale(1.35, 0.72);
+    filter: drop-shadow(0 0 7px #ff506f) drop-shadow(0 0 2px #ffc5ca);
   }
 }
 @keyframes chuckle {
