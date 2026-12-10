@@ -304,7 +304,7 @@ export default function App() {
   if (phase === 'intro') {
     return (
       <main className="landing">
-        <h1 className="sr">DROP THE BUG</h1>
+        <h1 className="sr">Drop The Bug</h1>
         <img
           className="landing-art"
           src={mediaUrl('cover.png')}
@@ -314,7 +314,7 @@ export default function App() {
           fetchPriority="high"
         />
         <div className="landing-controls">
-          <p>Read SQL rows, chase the virus into the decoy, and drop the table.</p>
+          <p>There is an evil bug in your database! Get him out of here!!</p>
           <button className="primary" onClick={startTutorial}>
             <Icon name="play" size={16} /> Start Game
           </button>
