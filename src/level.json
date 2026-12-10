@@ -1,0 +1,159 @@
+{
+  "version": 2,
+  "tables": [
+    {
+      "name": "users",
+      "columns": ["handle", "role"],
+      "rows": [
+        {
+          "id": 101,
+          "value": "byte",
+          "status": "mod"
+        },
+        {
+          "id": 102,
+          "value": "nova",
+          "status": "dev"
+        },
+        {
+          "id": 103,
+          "value": "pico",
+          "status": "ops"
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": ["item", "state"],
+      "rows": [
+        {
+          "id": 201,
+          "value": "crystal",
+          "status": "paid"
+        },
+        {
+          "id": 202,
+          "value": "potion",
+          "status": "sent"
+        },
+        {
+          "id": 203,
+          "value": "token",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "name": "events",
+      "columns": ["event", "type"],
+      "rows": [
+        {
+          "id": 301,
+          "value": "login",
+          "status": "auth"
+        },
+        {
+          "id": 302,
+          "value": "spawn",
+          "status": "game"
+        },
+        {
+          "id": 303,
+          "value": "ping",
+          "status": "net"
+        }
+      ]
+    },
+    {
+      "name": "virus_decoy",
+      "columns": ["slot", "status"],
+      "rows": [
+        {
+          "id": 901,
+          "value": "alpha",
+          "status": "bait"
+        },
+        {
+          "id": 902,
+          "value": "beta",
+          "status": "bait"
+        },
+        {
+          "id": 903,
+          "value": "gamma",
+          "status": "bait"
+        }
+      ]
+    },
+    {
+      "name": "sessions",
+      "columns": ["client", "user_id"],
+      "rows": [
+        {
+          "id": 401,
+          "value": "web",
+          "status": "101"
+        },
+        {
+          "id": 402,
+          "value": "mobile",
+          "status": "102"
+        },
+        {
+          "id": 403,
+          "value": "web",
+          "status": "103"
+        }
+      ]
+    },
+    {
+      "name": "inventory",
+      "columns": ["sku", "order_id"],
+      "rows": [
+        {
+          "id": 501,
+          "value": "CR-08",
+          "status": "201"
+        },
+        {
+          "id": 502,
+          "value": "PO-19",
+          "status": "202"
+        },
+        {
+          "id": 503,
+          "value": "TK-06",
+          "status": "203"
+        }
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "host": 102,
+      "choices": [103, 102, 202]
+    },
+    {
+      "host": 201,
+      "choices": [201, 302, 203]
+    },
+    {
+      "host": 303,
+      "choices": [101, 301, 303]
+    },
+    {
+      "host": 202,
+      "choices": [203, 202, 302]
+    },
+    {
+      "host": 301,
+      "choices": [301, 103, 302]
+    }
+  ],
+  "decoy": 901,
+  "corruption": [
+    [101, 203],
+    [103, 302],
+    [102, 201]
+  ]
+}
