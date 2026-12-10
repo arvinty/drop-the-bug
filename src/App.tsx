@@ -10,7 +10,7 @@ import {
   type Level,
   type Resolution,
 } from './engine'
-import { fetchPublished } from './remote'
+import { fetchPublished, loadCreatureSprites } from './remote'
 import { sound } from './sound'
 import { celebrate, flight, reduced, trails } from './effects'
 import { Relationships } from './Relationships'
@@ -110,8 +110,7 @@ export default function App() {
   const phase = run.phase,
     ended = phase === 'won' || phase === 'lost',
     tutorial = phase === 'tutorial'
-  const firstLesson = phase === 'intro'
-  const guided = tutorial || firstLesson
+  const guided = tutorial
   const host = level.turns[run.turn]?.host ?? level.decoy
   const choices = run.choices
   const showTableHint = (name: string) => phase === 'contained' && name === tableOf(level, host)
@@ -165,6 +164,8 @@ export default function App() {
     sound.begin()
     void sound.cue('confirm')
     reset('tutorial')
+    window.scrollTo(0, 0)
+    later(() => document.getElementById('tutorial-title')?.focus({ preventScroll: true }), 0)
     later(() => setGuide(1), 3000)
     later(() => setGuide(2), 6000)
     later(practice, 9050)
@@ -248,6 +249,12 @@ export default function App() {
   }
   useEffect(() => {
     let alive = true
+    const spriteRequest = new AbortController()
+    let releaseSprites: (() => void) | undefined
+    void loadCreatureSprites(spriteRequest.signal).then((release) => {
+      if (alive) releaseSprites = release
+      else release?.()
+    })
     void fetchPublished().then((l) => {
       if (l && alive) {
         nextLevel.current = l
@@ -259,6 +266,8 @@ export default function App() {
     })
     return () => {
       alive = false
+      spriteRequest.abort()
+      releaseSprites?.()
       cancel()
     }
   }, [])
@@ -285,6 +294,27 @@ export default function App() {
     } catch {
       window.prompt('Copy this challenge link', challenge)
     }
+  }
+  if (phase === 'intro') {
+    return (
+      <main className="landing">
+        <h1 className="sr">DROP THE BUG</h1>
+        <img
+          className="landing-art"
+          src={mediaUrl('cover.png')}
+          alt="A grinning green virus bursts through a database table"
+          width={1672}
+          height={941}
+          fetchPriority="high"
+        />
+        <div className="landing-controls">
+          <p>Read SQL rows, chase the virus into the decoy, and drop the table.</p>
+          <button className="primary" onClick={startTutorial}>
+            <Icon name="play" size={16} /> Start Game
+          </button>
+        </div>
+      </main>
+    )
   }
   return (
     <main data-lesson={guided ? guide : undefined}>
@@ -342,14 +372,11 @@ export default function App() {
           <aside className="tutorial-popup" aria-label="Tutorial">
             <div>
               <span className="tutorial-kicker">Tutorial {guide + 1} / 3</span>
-              <h3>{lessons[guide].title}</h3>
+              <h3 id="tutorial-title" tabIndex={-1}>
+                {lessons[guide].title}
+              </h3>
               <p>{busy ? message : lessons[guide].detail}</p>
             </div>
-            {firstLesson && (
-              <button className="primary" onClick={startTutorial}>
-                <Icon name="play" size={15} /> Play
-              </button>
-            )}
             {tutorial && (
               <button className="skip-lesson" onClick={live}>
                 Skip
@@ -542,10 +569,7 @@ export default function App() {
                 key={run.turn + '-' + id}
                 aria-label={sql(level, id)}
                 disabled={
-                  phase === 'intro' ||
-                  busy ||
-                  run.spent.includes(id) ||
-                  (tutorial && (guide !== 2 || id !== host))
+                  busy || run.spent.includes(id) || (tutorial && (guide !== 2 || id !== host))
                 }
                 className={'query ' + (tutorial && guide === 2 && id === host ? 'practice' : '')}
                 onMouseEnter={() => !busy && setPreview(id)}

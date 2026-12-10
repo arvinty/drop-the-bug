@@ -632,19 +632,19 @@ footer a:hover {
   filter: drop-shadow(0 1px 1px #071819);
 }
 .sprite.idle {
-  background-image: url('/media/idle.png');
+  background-image: var(--sprite-idle, url('/media/idle.png'));
 }
 .sprite.hurt {
-  background-image: url('/media/hurt.png');
+  background-image: var(--sprite-hurt, url('/media/hurt.png'));
 }
 .sprite.walk {
-  background-image: url('/media/walk.png');
+  background-image: var(--sprite-walk, url('/media/walk.png'));
 }
 .sprite.attack {
-  background-image: url('/media/attack.png');
+  background-image: var(--sprite-attack, url('/media/attack.png'));
 }
 .sprite.death {
-  background-image: url('/media/death.png');
+  background-image: var(--sprite-death, url('/media/death.png'));
 }
 .peek {
   height: 40px;
@@ -1687,4 +1687,48 @@ dialog p {
 }
 [data-lesson='2'] .query:not(.practice) {
   opacity: 0.8;
+}
+.landing {
+  min-height: 100svh;
+  max-width: 1600px;
+  padding: 14px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.landing-art {
+  display: block;
+  width: min(100%, calc((100svh - 100px) * 1.777));
+  height: auto;
+  border: 1px solid #927de4;
+  border-radius: 10px;
+  box-shadow: 0 9px 36px #18083f90;
+}
+.landing-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px 23px;
+  text-align: center;
+}
+.landing-controls p {
+  max-width: 42rem;
+  color: #d9ddf2;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.landing-controls .primary {
+  min-width: 156px;
+}
+@media (max-width: 630px) {
+  .landing {
+    gap: 19px;
+    padding: 12px;
+  }
+  .landing-controls {
+    flex-direction: column;
+  }
 }

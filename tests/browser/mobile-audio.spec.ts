@@ -19,7 +19,7 @@ test('mobile WebKit starts audio with Play, voices both reactions and plays the 
     }
   })
   await p.goto('http://127.0.0.1:4173')
-  await p.getByRole('button', { name: 'Play', exact: true }).click()
+  await p.getByRole('button', { name: 'Start Game', exact: true }).click()
   await p.getByRole('button', { name: 'Skip' }).click()
   for (const k of [1, 1, 1, 3, 2, 1]) {
     await p

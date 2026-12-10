@@ -8,7 +8,7 @@ async function waitForTurn(p: Page, host: number) {
 }
 async function boot(p: Page) {
   await p.goto('/')
-  await p.getByRole('button', { name: 'Play', exact: true }).click()
+  await p.getByRole('button', { name: 'Start Game', exact: true }).click()
 }
 async function playLive(p: Page) {
   await boot(p)
@@ -45,11 +45,12 @@ async function mediaAudit(p: Page) {
 }
 test('tutorial spotlights virus, decoy and commands before a clean live run', async ({ page }) => {
   await page.goto('/')
+  await expect(page.locator('.landing-art')).toBeVisible()
+  await page.getByRole('button', { name: 'Start Game', exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'An evil virus infiltrated your database!' }),
   ).toBeVisible()
   await expect(page.locator('.spotlight')).toHaveAttribute('data-table', 'users')
-  await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Lure it into the decoy' })).toBeVisible()
   await expect(page.locator('.spotlight')).toHaveAttribute('data-table', 'virus_decoy')
   await expect(page.getByRole('heading', { name: 'The virus hates being selected' })).toBeVisible()
@@ -173,7 +174,7 @@ test('desktop chase, anchored jumps, double inputs, containment and victory', as
   const url = await page.evaluate(() => navigator.clipboard.readText())
   expect(url).toContain('?challenge=drop-the-bug-v2')
   await page.goto(url)
-  await expect(phase(page)).toHaveAttribute('data-phase', 'intro')
+  await expect(page.getByRole('button', { name: 'Start Game', exact: true })).toBeVisible()
 })
 test('390px phone, muted offline retry, six damaged rows and reduced motion', async ({
   page,
@@ -194,7 +195,7 @@ test('390px phone, muted offline retry, six damaged rows and reduced motion', as
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('button', { name: 'Sound off' })).toBeVisible()
-  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await page.getByRole('button', { name: 'Start Game', exact: true }).click()
   await page.getByRole('button', { name: 'Skip' }).click()
   for (const key of [1, 2, 3, 2]) {
     await query(page, key).click()

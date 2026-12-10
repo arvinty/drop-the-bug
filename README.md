@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**. The opening spotlight shows the first tutorial step on every fresh page load. Play starts the sound and ten-second practice round. Skip and tutorial expiry both start a fresh campaign. The keyboard shortcuts are **1**, **2** and **3**. Tab and Enter or Space also operate the controls.
+Open **http://127.0.0.1:5173**. The game opens on the illustrated title screen. **Start Game** starts the sound and ten-second spotlight tutorial. Skip and tutorial expiry both start a fresh campaign. The keyboard shortcuts are **1**, **2** and **3**. Tab and Enter or Space also operate the controls.
 
 **Rehearsed win sequence:** **2 → 1 → 3 → 2 → 1 → DROP**. The chase runs through users.102, orders.201, events.303, orders.202 and events.301 before landing at virus_decoy.901. The last command requires a separate activation and omits the target name. Each miss replaces the used query and rearranges the remaining options.
 
