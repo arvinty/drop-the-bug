@@ -189,10 +189,13 @@ test('desktop chase, anchored jumps, double inputs, containment and victory', as
       b.click()
     })
   await expect(page.locator('.trap-door')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'VIRUS DELETED' })).toBeVisible()
-  await expect(page.getByRole('table', { name: 'virus_decoy', exact: true })).toHaveCount(0)
-  await expect(page.locator('.result p')).toHaveText('1 missed query · 2 corrupted rows')
-  await expect(page.locator('tr.damaged')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'VIRUS DELETED' })).toBeFocused()
+  await expect(page.getByRole('table')).toHaveCount(0)
+  await expect(page.locator('.victory-score dt')).toHaveText(['Missed query', 'Corrupted rows'])
+  await expect(page.locator('.victory-score dd')).toHaveText(['1', '2'])
+  const victory = (await page.locator('.victory-screen').boundingBox())!
+  expect(victory.width).toBe(page.viewportSize()!.width)
+  expect(victory.height).toBeGreaterThanOrEqual(page.viewportSize()!.height)
   await page.getByRole('button', { name: 'Play again' }).click()
   await waitForTurn(page, 102)
   const audit = await page.evaluate(() => {
@@ -276,6 +279,11 @@ test('390px phone, muted offline retry, six damaged rows and reduced motion', as
   }
   await page.getByRole('button', { name: 'DROP TABLE', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'VIRUS DELETED' })).toBeVisible()
+  const victory = (await page.locator('.victory-screen').boundingBox())!
+  expect(victory.width).toBe(390)
+  expect(victory.height).toBeGreaterThanOrEqual(844)
+  const replay = (await page.getByRole('button', { name: 'Play again' }).boundingBox())!
+  expect(replay.y + replay.height).toBeLessThanOrEqual(844)
   expect(
     await page.evaluate(
       () =>

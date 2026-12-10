@@ -142,6 +142,10 @@ export default function App() {
     reset('playing')
     later(() => deck.current?.focus({ preventScroll: true }), 0)
   }
+  function replay() {
+    sound.begin()
+    live()
+  }
   function practice() {
     if (locked.current || current.current.phase !== 'tutorial') return
     cancel()
@@ -277,8 +281,9 @@ export default function App() {
     }
   }, [])
   useEffect(() => {
+    if (phase === 'won') window.scrollTo(0, 0)
     if (ended) result.current?.focus({ preventScroll: true })
-  }, [ended])
+  }, [ended, phase])
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || help.current?.open) return
@@ -306,6 +311,12 @@ export default function App() {
       <span>Sound {audio ? 'on' : 'off'}</span>
     </button>
   )
+  const challengeLink = (
+    <a href={challenge} onClick={shareLink}>
+      <Icon name="share" size={14} />
+      {share ? 'Challenge link copied' : 'Challenge a friend'}
+    </a>
+  )
   if (phase === 'intro') {
     return (
       <main className="landing">
@@ -324,6 +335,47 @@ export default function App() {
             <Icon name="play" size={16} /> Start Game
           </button>
           {soundButton}
+        </div>
+      </main>
+    )
+  }
+  if (phase === 'won') {
+    return (
+      <main className="victory-screen" aria-labelledby="victory-title" data-phase="won">
+        <div className="victory-utilities">{soundButton}</div>
+        <div className="victory-sparks" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <div className="victory-panel">
+          <img className="victory-star" src={mediaUrl('star.svg')} alt="" width={88} height={88} />
+          <h1 id="victory-title" ref={result} tabIndex={-1}>
+            VIRUS DELETED
+          </h1>
+          <p className="victory-message">Decoy dropped. Database clean.</p>
+          <dl className="victory-score">
+            <div>
+              <dt>Missed {run.misses === 1 ? 'query' : 'queries'}</dt>
+              <dd>{run.misses}</dd>
+            </div>
+            <div>
+              <dt>Corrupted rows</dt>
+              <dd>{run.misses * 2}</dd>
+            </div>
+          </dl>
+          <button className="primary" onClick={replay}>
+            <Icon name="play" size={16} /> Play again
+          </button>
+          <div className="victory-links">
+            <button className="replayhelp" onClick={startTutorial}>
+              Replay tutorial
+            </button>
+            {challengeLink}
+          </div>
         </div>
       </main>
     )
@@ -369,12 +421,7 @@ export default function App() {
           </h2>
           <div className="meters">
             <Meter label="Reads" value={run.turn} max={5} tone="mint" />
-            <Meter
-              label="Corruption"
-              value={phase === 'won' ? 0 : run.corrupted.length}
-              max={6}
-              tone="coral"
-            />
+            <Meter label="Corruption" value={run.corrupted.length} max={6} tone="coral" />
           </div>
         </div>
         {guided && (
@@ -447,7 +494,7 @@ export default function App() {
                       </thead>
                       <tbody>
                         {t.rows.map((r) => {
-                          const show = r.id === host && phase !== 'won',
+                          const show = r.id === host,
                             damaged = beat !== 'clearing' && run.corrupted.includes(r.id)
                           return (
                             <tr
@@ -508,11 +555,6 @@ export default function App() {
                 </div>
               )
             })}
-            {phase === 'won' && (
-              <div className="emptyhatch">
-                <Icon name="drop" /> Table dropped
-              </div>
-            )}
           </div>
           <div className="fx" ref={layer} aria-hidden="true" />
         </div>
@@ -549,22 +591,16 @@ export default function App() {
           <div className={'result ' + phase}>
             <div>
               <h2 ref={result} tabIndex={-1}>
-                {phase === 'won' ? 'VIRUS DELETED' : 'DATABASE CORRUPTED'}
+                DATABASE CORRUPTED
               </h2>
               <p>
                 {run.misses} missed {run.misses === 1 ? 'query' : 'queries'} · {run.misses * 2}{' '}
                 corrupted rows
               </p>
             </div>
-            <button
-              className="primary"
-              onClick={() => {
-                sound.begin()
-                live()
-              }}
-            >
+            <button className="primary" onClick={replay}>
               <Icon name="play" size={15} />
-              {phase === 'won' ? 'Play again' : 'Retry'}
+              Retry
             </button>
             <button className="replayhelp" onClick={startTutorial}>
               Replay tutorial
@@ -625,10 +661,7 @@ export default function App() {
           <kbd>2</kbd>
           <kbd>3</kbd> to run a query
         </span>
-        <a href={challenge} onClick={shareLink}>
-          <Icon name="share" size={14} />
-          {share ? 'Challenge link copied' : 'Challenge a friend'}
-        </a>
+        {challengeLink}
       </footer>
       <dialog
         ref={help}
