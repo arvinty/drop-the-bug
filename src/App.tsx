@@ -14,6 +14,7 @@ import { fetchPublished } from './remote'
 import { sound } from './sound'
 import { celebrate, flight, reduced, trails } from './effects'
 import { Relationships } from './Relationships'
+import { mediaUrl } from './media'
 import { Icon } from './Icon'
 import './style.css'
 
@@ -428,7 +429,7 @@ export default function App() {
                                 {damaged && (
                                   <img
                                     className="warning"
-                                    src="/media/warning.svg"
+                                    src={mediaUrl('warning.svg')}
                                     alt="Corrupted"
                                   />
                                 )}

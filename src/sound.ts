@@ -1,3 +1,5 @@
+import { mediaUrl } from './media'
+
 export function preference(key: string) {
   try {
     return localStorage.getItem('dtb.' + key)
@@ -13,7 +15,7 @@ export function remember(key: string, value: string) {
   }
 }
 type Cue = 'confirm' | 'scan' | 'error' | 'lock' | 'victory'
-const music = new Audio('/media/curious.mp3')
+const music = new Audio(mediaUrl('curious.mp3'))
 music.loop = true
 music.preload = 'metadata'
 let fallback: HTMLAudioElement | undefined
@@ -21,7 +23,7 @@ const files = new Map<Cue, Promise<ArrayBuffer | undefined>>()
 for (const name of ['confirm', 'scan', 'error', 'lock', 'victory'] as Cue[]) {
   files.set(
     name,
-    fetch('/media/' + name + (name === 'victory' ? '.mp3' : '.wav'))
+    fetch(mediaUrl(name + (name === 'victory' ? '.mp3' : '.wav')))
       .then((r) => (r.ok ? r.arrayBuffer() : undefined))
       .catch(() => undefined),
   )
@@ -31,13 +33,13 @@ let enabled = preference('sound') !== 'off',
   started = false,
   ambient = true
 if (typeof AudioContext === 'undefined') {
-  for (const name of ['squeal', 'chuckle']) void fetch('/media/' + name + '.wav').catch(() => {})
+  for (const name of ['squeal', 'chuckle']) void fetch(mediaUrl(name + '.wav')).catch(() => {})
 }
 let duckTimer: number | undefined
 let generation = 0
 function mediaCue(name: Cue | 'squeal' | 'chuckle') {
   const el = (fallback ??= new Audio())
-  const path = '/media/' + name + (name === 'victory' ? '.mp3' : '.wav')
+  const path = mediaUrl(name + (name === 'victory' ? '.mp3' : '.wav'))
   if (el.getAttribute('src') !== path) el.src = path
   el.volume = name === 'victory' ? 0.45 : 0.37
   if (el.currentTime > 0) el.currentTime = 0
