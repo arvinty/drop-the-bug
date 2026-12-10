@@ -24,3 +24,29 @@ it('applies the migration, serves the bundled seed, hides drafts and rejects cli
     await db.close()
   }
 }, 30000)
+
+it('provisions a public sprite bucket limited to small PNG files', async () => {
+  const db = new PGlite()
+  try {
+    await db.exec(`
+      create schema storage;
+      create table storage.buckets (
+        id text primary key, name text, public boolean,
+        file_size_limit integer, allowed_mime_types text[]
+      );
+    `)
+    await db.exec(readFileSync('supabase/migrations/202612100003_arcade_sprites.sql', 'utf8'))
+    const { rows } = await db.query('select * from storage.buckets')
+    expect(rows).toEqual([
+      {
+        id: 'arcade-sprites',
+        name: 'arcade-sprites',
+        public: true,
+        file_size_limit: 65536,
+        allowed_mime_types: ['image/png'],
+      },
+    ])
+  } finally {
+    await db.close()
+  }
+}, 30000)

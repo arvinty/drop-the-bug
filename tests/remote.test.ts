@@ -1,6 +1,19 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { demo } from '../src/engine'
 import { fetchPublished } from '../src/remote'
+
+it('loads the same published level through the Edge Function when configured', async () => {
+  vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co')
+  vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'publishable-test')
+  vi.stubEnv('VITE_SUPABASE_LEVEL_TRANSPORT', 'edge')
+  const fetcher = vi.fn(async () => Response.json(demo))
+  vi.stubGlobal('fetch', fetcher)
+  expect(await fetchPublished()).toEqual(demo)
+  expect(fetcher).toHaveBeenCalledWith(
+    new URL('https://example.supabase.co/functions/v1/arcade-level'),
+    { signal: expect.any(AbortSignal) },
+  )
+})
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()

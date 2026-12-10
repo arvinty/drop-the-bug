@@ -45,6 +45,13 @@ export async function fetchPublished() {
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
   if (!url || !key) return
   try {
+    if (import.meta.env.VITE_SUPABASE_LEVEL_TRANSPORT === 'edge') {
+      const response = await fetch(new URL('/functions/v1/arcade-level', url), {
+        signal: AbortSignal.timeout(3500),
+      })
+      if (response.ok) return publishedLevel(await response.json())
+      return
+    }
     const { createClient } = await import('@supabase/supabase-js')
     const client = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },

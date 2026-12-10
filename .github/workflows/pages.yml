@@ -35,6 +35,7 @@ jobs:
           PAGES_PATH: ${{ steps.pages.outputs.base_path }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_LEVEL_TRANSPORT: ${{ vars.VITE_SUPABASE_LEVEL_TRANSPORT }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

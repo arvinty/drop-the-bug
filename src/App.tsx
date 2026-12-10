@@ -295,6 +295,12 @@ export default function App() {
       window.prompt('Copy this challenge link', challenge)
     }
   }
+  const soundButton = (
+    <button className="sound" onClick={() => setAudio(sound.toggle())} aria-pressed={audio}>
+      <Icon name={audio ? 'volume' : 'mute'} size={16} />
+      <span>Sound {audio ? 'on' : 'off'}</span>
+    </button>
+  )
   if (phase === 'intro') {
     return (
       <main className="landing">
@@ -312,6 +318,7 @@ export default function App() {
           <button className="primary" onClick={startTutorial}>
             <Icon name="play" size={16} /> Start Game
           </button>
+          {soundButton}
         </div>
       </main>
     )
@@ -327,10 +334,7 @@ export default function App() {
           <span className="brand-divider" /> <span className="edition">DATABASE ARCADE</span>
         </div>
         <div className="utilities">
-          <button className="sound" onClick={() => setAudio(sound.toggle())} aria-pressed={audio}>
-            <Icon name={audio ? 'volume' : 'mute'} size={16} />
-            <span>Sound {audio ? 'on' : 'off'}</span>
-          </button>
+          {soundButton}
           <button
             className="help"
             aria-label="How to play"
