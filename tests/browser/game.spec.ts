@@ -60,20 +60,24 @@ test('tutorial spotlights virus, decoy and commands before a clean live run', as
       name: 'The virus hates being selected, select it using the buttons below to attack it',
     }),
   ).toBeVisible()
-  await expect(query(page, 2)).toHaveClass(/practice/)
+  await expect(query(page, 3)).toHaveClass(/practice/)
   await expect(phase(page)).toHaveAttribute('data-phase', 'playing', { timeout: 6000 })
   await waitForTurn(page, 102)
   await expect(page.locator('tr.damaged')).toHaveCount(0)
   // Returning players may still have the old tutorial completion flag.
   await page.evaluate(() => localStorage.setItem('dtb.taught', 'yes'))
+  await page.setViewportSize({ width: 390, height: 844 })
   await boot(page)
   await expect(
     page.getByRole('heading', { name: 'An evilllll virus has inflitrated your database!' }),
   ).toBeVisible()
-  await expect(query(page, 2)).toBeEnabled({ timeout: 9000 })
-  await page.keyboard.press('2')
+  await expect(query(page, 3)).toBeEnabled({ timeout: 9000 })
+  const button = (await query(page, 3).boundingBox())!
+  expect(button.y + button.height).toBeLessThanOrEqual(844)
+  await page.keyboard.press('3')
   await expect(phase(page)).toHaveAttribute('data-phase', 'playing', { timeout: 2000 })
   await waitForTurn(page, 102)
+  await expect(query(page, 2)).toHaveAccessibleName('SELECT * FROM users WHERE id = 102;')
   await expect(page.locator('.meter.mint b')).toHaveText('0 / 5')
 })
 test('desktop chase, anchored jumps, double inputs, containment and victory', async ({

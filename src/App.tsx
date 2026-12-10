@@ -23,6 +23,7 @@ const lessons = [
   'Lure it into the decoy db so you can kill it >:)',
   'The virus hates being selected, select it using the buttons below to attack it',
 ]
+const practiceChoices = [401, 501, demo.turns[0].host]
 const challenge = new URL('?challenge=drop-the-bug-v' + demo.version, location.href).href
 const liveHint = 'Find the peeking virus and read its row.'
 type Beat = 'idle' | 'hit' | 'miss' | 'flight' | 'snapping' | 'sealed' | 'falling' | 'clearing'
@@ -102,7 +103,7 @@ export default function App() {
     tutorial = phase === 'tutorial'
   const guided = tutorial
   const host = level.turns[run.turn]?.host ?? level.decoy
-  const choices = run.choices
+  const choices = tutorial ? practiceChoices : run.choices
   const showTableHint = (name: string) => phase === 'contained' && name === tableOf(level, host)
   const busy = beat !== 'idle'
   function commit(s: Run) {

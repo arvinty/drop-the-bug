@@ -1664,8 +1664,14 @@ dialog p {
   filter: none;
 }
 @media (max-width: 630px) {
+  [data-lesson] .marquee .eyebrow {
+    display: none;
+  }
+  [data-lesson] .marquee h1 {
+    font-size: 35px;
+  }
   [data-lesson] .marquee-copy {
-    padding-block: 8px;
+    padding-block: 4px;
   }
 }
 
