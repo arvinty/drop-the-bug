@@ -57,7 +57,7 @@ test('tutorial spotlights virus, decoy and commands before a clean live run', as
   await expect(page.locator('.spotlight')).toHaveAttribute('data-table', 'virus_decoy')
   await expect(
     page.getByRole('heading', {
-      name: 'The virus hates being selected, select it using the buttons below to attack it',
+      name: 'The virus hates being selected, use an sql select below to attack it',
     }),
   ).toBeVisible()
   await expect(query(page, 3)).toHaveClass(/practice/)

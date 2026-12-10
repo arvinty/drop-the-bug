@@ -21,7 +21,7 @@ import './style.css'
 const lessons = [
   'An evilllll virus has inflitrated your database!',
   'Lure it into the decoy db so you can kill it >:)',
-  'The virus hates being selected, select it using the buttons below to attack it',
+  'The virus hates being selected, use an sql select below to attack it',
 ]
 const practiceChoices = [401, 501, demo.turns[0].host]
 const challenge = new URL('?challenge=drop-the-bug-v' + demo.version, location.href).href
