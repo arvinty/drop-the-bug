@@ -534,18 +534,32 @@ h1 strong {
 }
 .refreshing .query {
   border-color: #83c6ac;
-  animation: query-refresh 0.36s ease-out;
+  --swap-x: 16px;
+  --swap-y: 2px;
+  animation: query-swap 0.27s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
-@keyframes query-refresh {
+.refreshing .query:nth-child(2) {
+  --swap-x: -12px;
+  --swap-y: 5px;
+  animation-delay: 35ms;
+}
+.refreshing .query:nth-child(3) {
+  --swap-x: -16px;
+  animation-delay: 70ms;
+}
+.dropbutton.command-arriving {
+  --swap-x: 0px;
+  --swap-y: 5px;
+  animation: query-swap 0.27s ease-out both;
+}
+@keyframes query-swap {
   from {
-    background: #31584f;
-    box-shadow:
-      inset 0 2px #9af6cd,
-      0 0 12px #64cfa54d;
-    transform: translateY(3px);
+    opacity: 0.55;
+    transform: translate(var(--swap-x), var(--swap-y));
   }
   to {
-    transform: translateY(0);
+    opacity: 1;
+    transform: translate(0, 0);
   }
 }
 .query kbd,
@@ -566,6 +580,8 @@ footer kbd {
   font: 13px/1.6 var(--mono);
   color: #d6dbea;
   white-space: normal;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .query code span {
   display: block;
@@ -581,6 +597,13 @@ footer kbd {
 .query code strong {
   font-weight: 400;
   color: #f3ce91;
+}
+.query code .query-lookup {
+  padding-left: 5px;
+  border-left: 1px solid #5b7684;
+}
+.query code .query-lookup em {
+  display: inline;
 }
 .spent {
   position: absolute;
@@ -794,10 +817,12 @@ footer a:hover {
     background-color: #642635;
   }
 }
-.warning {
-  width: 11px;
-  height: 11px;
-  margin-left: 5px;
+.corruption-label {
+  color: #ff778e;
+  white-space: nowrap;
+  text-shadow:
+    0 1px #680b2e,
+    0 0 7px #ff4b6cb3;
 }
 .scanning > * {
   background-image: linear-gradient(90deg, transparent 42%, #90ffc289 70%, transparent 77%);
@@ -1239,13 +1264,16 @@ dialog p {
   .tablecard .statuscell {
     display: none;
   }
+  .decoy th:first-child {
+    width: 28%;
+  }
   .decoy .col0 {
-    width: 36%;
+    width: 45%;
   }
   .decoy .col1,
   .decoy .statuscell {
     display: table-cell;
-    width: 31%;
+    width: 27%;
   }
   .decoy .statuscell {
     font-size: 10px;
@@ -1659,10 +1687,17 @@ dialog p {
 }
 @media (max-width: 630px) {
   .marquee {
-    min-height: 84px;
+    min-height: 70px;
   }
   .marquee-copy {
-    padding-block: 8px;
+    padding-block: 6px;
+  }
+  .marquee p {
+    display: none;
+  }
+  .query code .query-lookup {
+    font-size: 9px;
+    line-height: 1.24;
   }
   .board {
     grid-template-columns: 0.96fr 1fr;

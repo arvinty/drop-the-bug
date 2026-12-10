@@ -2,7 +2,9 @@
 
 [Play the public build](https://arvinty.github.io/drop-the-bug/)
 
-A one-minute SQL arcade chase. Find the creature peeking out of a database row, match its table and ID to a read command, and drive it into the amber decoy. Three misses end the run.
+A one-minute SQL arcade chase. Find the creature peeking out of a database row, work out which query reads its row, and drive it into the amber decoy. Three misses end the run.
+
+The chase starts with ID filters, then uses visible field values and foreign-key lookups. For an inventory lookup, find the inventory row named in the inner SELECT and follow its order_id to the matching order. Corrupted rows keep their IDs while their contents glow red as **CORRUPTED!**.
 
 ## Run locally
 

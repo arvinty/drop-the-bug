@@ -66,21 +66,21 @@
     },
     {
       "name": "virus_decoy",
-      "columns": ["slot", "status"],
+      "columns": ["lure", "status"],
       "rows": [
         {
           "id": 901,
-          "value": "alpha",
+          "value": "root_pw",
           "status": "bait"
         },
         {
           "id": 902,
-          "value": "beta",
+          "value": "api_key",
           "status": "bait"
         },
         {
           "id": 903,
-          "value": "gamma",
+          "value": "admin_id",
           "status": "bait"
         }
       ]

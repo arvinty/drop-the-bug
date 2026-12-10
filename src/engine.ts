@@ -74,8 +74,44 @@ export const fresh = (level: Level, phase: Phase = 'playing'): Run => ({
 export function tableOf(level: Level, id: number) {
   return level.tables.find((t) => t.rows.some((r) => r.id === id))!.name
 }
-export const sql = (l: Level, id: number) =>
-  'SELECT * FROM ' + tableOf(l, id) + ' WHERE id = ' + id + ';'
+const foreignKeys: Partial<Record<TableName, { table: TableName; column: string }>> = {
+  orders: { table: 'inventory', column: 'order_id' },
+  users: { table: 'sessions', column: 'user_id' },
+}
+
+export function commandFor(level: Level, turn: number, id: number, corrupted: number[] = []) {
+  const table = level.tables.find((table) => table.rows.some((row) => row.id === id))!
+  const row = table.rows.find((row) => row.id === id)!
+  const link = foreignKeys[table.name]
+  const readable = !corrupted.includes(id)
+  if (turn >= 3 && link && readable) {
+    const source = level.tables.find((table) => table.name === link.table)
+    const reference = source?.rows.find((row) => row.status === String(id))
+    if (source?.columns[1] === link.column && reference && !corrupted.includes(reference.id)) {
+      return {
+        table: table.name,
+        predicate: 'id = (',
+        lookup: { column: link.column, table: link.table, id: reference.id },
+      }
+    }
+  }
+
+  // A field read must identify exactly one row, including with a remotely edited board.
+  const column = table.columns[0]
+  const unique = table.rows.filter(({ value }) => value === row.value).length === 1
+  const useField =
+    turn >= 1 && readable && unique && /^[a-z_][a-z0-9_]*$/.test(column) && column !== 'id'
+  const field = row.value.replaceAll("'", "''")
+  return { table: table.name, predicate: useField ? `${column} = '${field}'` : `id = ${id}` }
+}
+
+export function queryText(command: ReturnType<typeof commandFor>) {
+  const { table, predicate, lookup } = command
+  const subquery = lookup
+    ? `SELECT ${lookup.column} FROM ${lookup.table} WHERE id = ${lookup.id})`
+    : ''
+  return `SELECT * FROM ${table} WHERE ${predicate}${subquery};`
+}
 
 function refreshChoices(
   level: Level,

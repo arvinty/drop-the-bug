@@ -3,7 +3,8 @@ import {
   demo,
   fresh,
   resolve,
-  sql,
+  commandFor,
+  queryText,
   tableOf,
   type Phase,
   type Run,
@@ -106,6 +107,7 @@ export default function App() {
   const guided = tutorial
   const host = level.turns[run.turn]?.host ?? level.decoy
   const choices = upcoming?.choices ?? (tutorial ? practiceChoices : run.choices)
+  const queryTurn = upcoming?.turn ?? run.turn
   const showDrop = phase === 'contained' || upcoming?.phase === 'contained'
   const refreshing = Boolean(upcoming) && !showDrop
   const showTableHint = (name: string) => phase === 'contained' && name === tableOf(level, host)
@@ -180,8 +182,12 @@ export default function App() {
     } else if (r.next.phase === 'lost') {
       setMessage('Six rows corrupted. The virus took over.')
       sound.quiet()
-    } else if (r.kind === 'hit') setMessage('Direct hit! Find its next hiding place.')
-    else if (r.kind === 'miss') setMessage('Empty read. Two rows corrupted. Look for the eyes.')
+    } else if (r.kind === 'hit') {
+      if (r.next.turn === 1)
+        setMessage('Direct hit! Match the next filters to values in the table.')
+      else if (r.next.turn === 3) setMessage('Direct hit! Follow inventory.order_id to orders.id.')
+      else setMessage('Direct hit! Find its next hiding place.')
+    } else if (r.kind === 'miss') setMessage('Empty read. Two rows corrupted. Look for the eyes.')
     else setMessage('Decoy dropped. Database clean.')
     if (r.next.phase === 'contained')
       later(
@@ -454,18 +460,13 @@ export default function App() {
                                 show ? 'hosting' : '',
                               ].join(' ')}
                             >
-                              <th scope="row">
-                                {r.id}
-                                {damaged && (
-                                  <img
-                                    className="warning"
-                                    src={mediaUrl('warning.svg')}
-                                    alt="Corrupted"
-                                  />
-                                )}
-                              </th>
+                              <th scope="row">{r.id}</th>
                               <td className="value">
-                                {r.value}
+                                {damaged ? (
+                                  <strong className="corruption-label">CORRUPTED!</strong>
+                                ) : (
+                                  r.value
+                                )}
                                 <span data-anchor={r.id} className="anchor">
                                   {target === r.id && (beat === 'hit' || beat === 'flight') && (
                                     <span className="hit-callout" aria-hidden="true">
@@ -491,7 +492,7 @@ export default function App() {
                               </td>
                               <td className="statuscell">
                                 {decoy && <i />}
-                                {r.status}
+                                {!damaged && r.status}
                               </td>
                             </tr>
                           )
@@ -570,36 +571,51 @@ export default function App() {
             </button>
           </div>
         ) : showDrop ? (
-          <button className="dropbutton" disabled={busy} onClick={() => act('drop')}>
+          <button
+            className={'dropbutton' + (upcoming ? ' command-arriving' : '')}
+            disabled={busy}
+            onClick={() => act('drop')}
+          >
             <Icon name="drop" />
             DROP TABLE
           </button>
         ) : (
           <div className={'queries' + (refreshing ? ' refreshing' : '')}>
-            {choices.map((id, i) => (
-              <button
-                key={run.turn + '-' + id}
-                aria-label={sql(level, id)}
-                disabled={
-                  busy || run.spent.includes(id) || (tutorial && (guide !== 2 || id !== host))
-                }
-                className={
-                  'query ' + (tutorial && !busy && guide === 2 && id === host ? 'practice' : '')
-                }
-                onClick={() => act(id)}
-              >
-                <kbd>{i + 1}</kbd>
-                <code>
-                  <span>
-                    <b>SELECT</b> * <b>FROM</b> <em>{tableOf(level, id)}</em>
-                  </span>{' '}
-                  <span>
-                    <b>WHERE</b> id = <strong>{id}</strong>;
-                  </span>
-                </code>
-                {run.spent.includes(id) && <i className="spent">spent</i>}
-              </button>
-            ))}
+            {choices.map((id, i) => {
+              const command = commandFor(level, queryTurn, id, upcoming?.corrupted ?? run.corrupted)
+              const { lookup } = command
+              return (
+                <button
+                  key={run.turn + '-' + id}
+                  aria-label={queryText(command)}
+                  disabled={
+                    busy || run.spent.includes(id) || (tutorial && (guide !== 2 || id !== host))
+                  }
+                  className={
+                    'query ' + (tutorial && !busy && guide === 2 && id === host ? 'practice' : '')
+                  }
+                  onClick={() => act(id)}
+                >
+                  <kbd>{i + 1}</kbd>
+                  <code>
+                    <span>
+                      <b>SELECT</b> * <b>FROM</b> <em>{command.table}</em>
+                    </span>
+                    <span>
+                      <b>WHERE</b> <strong>{command.predicate}</strong>
+                      {!lookup && ';'}
+                    </span>
+                    {lookup && (
+                      <span className="query-lookup">
+                        <b>SELECT</b> {lookup.column} <b>FROM</b> <em>{lookup.table}</em>{' '}
+                        <b>WHERE</b> id = <strong>{lookup.id}</strong>);
+                      </span>
+                    )}
+                  </code>
+                  {run.spent.includes(id) && <i className="spent">spent</i>}
+                </button>
+              )
+            })}
           </div>
         )}
       </section>

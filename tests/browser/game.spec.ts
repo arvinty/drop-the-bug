@@ -55,6 +55,10 @@ test('tutorial spotlights virus, decoy and commands before a clean live run', as
     page.getByRole('heading', { name: 'Lure it into the decoy db so you can kill it >:)' }),
   ).toBeVisible()
   await expect(page.locator('.spotlight')).toHaveAttribute('data-table', 'virus_decoy')
+  for (const lure of ['root_pw', 'api_key', 'admin_id']) {
+    const row = page.locator('.spotlight tbody tr').filter({ hasText: lure })
+    await expect(row.getByRole('cell', { name: 'bait', exact: true })).toBeVisible()
+  }
   await expect(
     page.getByRole('heading', {
       name: 'The virus hates being selected, use an sql select below to attack it',
@@ -105,6 +109,7 @@ test('desktop chase, anchored jumps, double inputs, containment and victory', as
   await expect(page.locator('.hit-callout')).toHaveCount(0)
   await expect(page.getByText('NEW QUERIES', { exact: true })).toBeVisible()
   await expect(page.locator('.query:disabled')).toHaveCount(3)
+  await expect(query(page, 2)).toHaveCSS('animation-name', 'query-swap')
   const refreshedCommands = await page
     .locator('.query')
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')))
@@ -122,6 +127,8 @@ test('desktop chase, anchored jumps, double inputs, containment and victory', as
   await expect(page.getByRole('table')).toHaveCount(6)
   await expect(page.locator('path[data-link]')).toHaveCount(9)
   await expect(page.locator('tr.damaged')).toHaveCount(2)
+  await expect(page.getByText('CORRUPTED!', { exact: true })).toHaveCount(2)
+  await expect(page.locator('[data-row="101"] .value')).toHaveText('CORRUPTED!')
   for (const [i, [key, to]] of [
     [1, 201],
     [1, 303],
@@ -131,6 +138,16 @@ test('desktop chase, anchored jumps, double inputs, containment and victory', as
   ].entries()) {
     await page.keyboard.press(String(key))
     await expect(page.locator('.hit-callout')).toHaveText('Ouch!')
+    if (i === 0) {
+      await expect(query(page, 1)).toHaveAccessibleName(
+        "SELECT * FROM orders WHERE item = 'crystal';",
+      )
+    }
+    if (i === 2) {
+      await expect(query(page, 2)).toHaveAccessibleName(
+        'SELECT * FROM orders WHERE id = (SELECT order_id FROM inventory WHERE id = 502);',
+      )
+    }
     await page.keyboard.press(String(key))
     const traveler = page.locator('.traveler').last()
     await expect(traveler).toBeAttached()
@@ -239,6 +256,7 @@ test('390px phone, muted offline retry, six damaged rows and reduced motion', as
       .evaluateAll((ns) => ns.map((n) => n.getAttribute('data-row')).sort()),
   ).toEqual(['101', '102', '103', '201', '203', '302'])
   await expect(page.locator('tr.hosting.damaged .creature')).toBeVisible()
+  await expect(page.getByText('CORRUPTED!', { exact: true })).toHaveCount(6)
   await expect(page.locator('.meter.coral b')).toHaveText('6 / 6')
   await page.getByRole('button', { name: 'Retry' }).click()
   await waitForTurn(page, 102)
@@ -246,10 +264,15 @@ test('390px phone, muted offline retry, six damaged rows and reduced motion', as
   const lastButton = await query(page, 3).boundingBox()
   expect(lastButton!.height).toBeGreaterThanOrEqual(44)
   expect(lastButton!.y + lastButton!.height).toBeLessThan(844)
-  for (const i of [2, 1, 3, 2, 1]) {
-    await query(page, i).click()
+  for (const [turn, slot] of [2, 1, 3, 2, 1].entries()) {
+    await query(page, slot).click()
     await expect(page.locator('.traveler')).toHaveCount(0)
     await expect(page.locator('.cabinet')).toHaveClass(/idle/)
+    if (turn === 2) {
+      const linkedQuery = (await query(page, 2).boundingBox())!
+      expect(linkedQuery.y + linkedQuery.height).toBeLessThanOrEqual(844)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    }
   }
   await page.getByRole('button', { name: 'DROP TABLE', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'VIRUS DELETED' })).toBeVisible()

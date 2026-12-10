@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { demo, fresh, resolve, publishedLevel } from '../src/engine'
+import { commandFor, demo, fresh, resolve, publishedLevel, queryText } from '../src/engine'
 it('rehearses five reads and removes the decoy exactly once', () => {
   let s = fresh(demo)
   expect(resolve(s, demo, 'drop')).toBeUndefined()
@@ -49,4 +49,16 @@ it('rejects changed routes and accepts published row values', () => {
   expect(publishedLevel(l)).toEqual(l)
   l.turns[0].choices.reverse()
   expect(publishedLevel(l)).toBeUndefined()
+})
+
+it('reads unique field values and follows visible foreign keys in later turns', () => {
+  expect(queryText(commandFor(demo, 1, 201))).toBe("SELECT * FROM orders WHERE item = 'crystal';")
+  expect(queryText(commandFor(demo, 3, 202))).toBe(
+    'SELECT * FROM orders WHERE id = (SELECT order_id FROM inventory WHERE id = 502);',
+  )
+  expect(queryText(commandFor(demo, 3, 202, [502]))).toBe(
+    "SELECT * FROM orders WHERE item = 'potion';",
+  )
+  expect(queryText(commandFor(demo, 3, 202, [202]))).toBe('SELECT * FROM orders WHERE id = 202;')
+  expect(queryText(commandFor(demo, 2, 401))).toBe('SELECT * FROM sessions WHERE id = 401;')
 })

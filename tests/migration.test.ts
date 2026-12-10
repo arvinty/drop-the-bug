@@ -8,6 +8,7 @@ it('applies the migration, serves the bundled seed, hides drafts and rejects cli
     await db.exec('create role anon; create role authenticated;')
     await db.exec(readFileSync('supabase/migrations/202612100001_drop_the_bug.sql', 'utf8'))
     await db.exec(readFileSync('supabase/migrations/202612100002_relational_board.sql', 'utf8'))
+    await db.exec(readFileSync('supabase/migrations/202612100004_decoy_lures.sql', 'utf8'))
     await db.exec("insert into public.arcade_levels values ('draft',2,false,'{}')")
     for (const role of ['anon', 'authenticated']) {
       await db.exec('set role ' + role)
