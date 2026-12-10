@@ -638,8 +638,9 @@ export default function App() {
       >
         <h2>How to play</h2>
         <p>
-          Look for the little green face peeking from a row. Match its table and ID to a query
-          below. Use the buttons or keys 1, 2 and 3.
+          Look for the face peeking from a row. Read the SQL to work out which row it selects. Later
+          queries use cell values or look up a row in another table. Use the buttons or keys 1, 2
+          and 3.
         </p>
         <p>
           Five reads chase the virus into the amber decoy. Drop that table to win. Each miss
